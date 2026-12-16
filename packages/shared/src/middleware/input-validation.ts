@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { CommonRequest, CommonResponse } from '@shared-adapters/request-response';
 
@@ -23,7 +23,7 @@ export const validateEmailRequest = async (
     if (error instanceof z.ZodError) {
       res.status(400).json({
         success: false,
-        message: error.errors[0].message,
+        message: error.issues[0].message,
       });
     } else {
       res.status(400).json({
@@ -50,7 +50,7 @@ export const commonValidateEmailRequest = async (
     if (error instanceof z.ZodError) {
       res.status(400).json({
         success: false,
-        message: error.errors[0].message,
+        message: error.issues[0].message,
       });
     } else {
       res.status(400).json({
@@ -65,7 +65,7 @@ export const commonValidateEmailRequest = async (
  * Generic schema validation middleware (environment-agnostic)
  * @param schema Zod schema to validate against
  */
-export const createValidator = <T>(schema: z.ZodSchema<T>) => {
+export const createValidator = <T>(schema: z.ZodType<T>) => {
   return async (req: CommonRequest, res: CommonResponse, next: () => void) => {
     try {
       await schema.parseAsync(req.body);
@@ -74,10 +74,10 @@ export const createValidator = <T>(schema: z.ZodSchema<T>) => {
       if (error instanceof z.ZodError) {
         res.status(400).json({
           success: false,
-          message: error.errors[0].message,
+          message: error.issues[0].message,
           error: {
             code: 'VALIDATION_ERROR',
-            details: error.errors,
+            details: error.issues,
           },
         });
       } else {
