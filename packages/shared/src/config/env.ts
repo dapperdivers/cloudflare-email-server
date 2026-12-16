@@ -1,5 +1,5 @@
 import { config } from 'dotenv';
-import { z } from 'zod';
+import * as z from 'zod';
 
 // Global variable to store worker environment for access across modules
 let workerEnv: Record<string, any> | null = null;
@@ -37,8 +37,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z
     .string()
-    .transform((val) => parseInt(val, 10))
-    .default('3001'),
+    .default('3001')
+    .transform((val) => parseInt(val, 10)),
 
   // Email configuration
   EMAIL_SERVICE: z.preprocess(
@@ -67,22 +67,22 @@ const envSchema = z.object({
   // Rate limiting
   RATE_LIMIT_WINDOW_MS: z
     .string()
-    .transform((val) => parseInt(val, 10))
-    .default('900000'), // 15 minutes
+    .default('900000') // 15 minutes
+    .transform((val) => parseInt(val, 10)),
   RATE_LIMIT_MAX: z
     .string()
-    .transform((val) => parseInt(val, 10))
-    .default('50'),
+    .default('50')
+    .transform((val) => parseInt(val, 10)),
 
   // Email rate limiting
   EMAIL_RATE_LIMIT_WINDOW_MS: z
     .string()
-    .transform((val) => parseInt(val, 10))
-    .default('86400000'), // 24 hours
+    .default('86400000') // 24 hours
+    .transform((val) => parseInt(val, 10)),
   EMAIL_RATE_LIMIT_MAX: z
     .string()
-    .transform((val) => parseInt(val, 10))
-    .default('2'),
+    .default('2')
+    .transform((val) => parseInt(val, 10)),
 });
 
 // Validate environment variables
@@ -104,7 +104,7 @@ const validateEnv = (): z.infer<typeof envSchema> => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       console.error('❌ Invalid environment variables:');
-      error.errors.forEach((err) => {
+      error.issues.forEach((err) => {
         console.error(`  - ${err.path.join('.')}: ${err.message}`);
       });
 
@@ -112,7 +112,7 @@ const validateEnv = (): z.infer<typeof envSchema> => {
       if (typeof process !== 'undefined' && process.exit) {
         process.exit(1);
       } else {
-        throw new Error(`Environment validation failed: ${error.message}`);
+        throw new Error(`Environment validation failed: ${error.message}`, { cause: error });
       }
     }
     throw error;

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 // Regular expression for basic XSS prevention
 const noScriptTags = /^(?!.*<script).*$/i;

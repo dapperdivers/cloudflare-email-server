@@ -33,7 +33,7 @@ export function createErrorResponse(err: Error): { status: number; body: ErrorRe
         message: 'Validation failed',
         error: {
           code: ErrorCode.VALIDATION_ERROR,
-          details: err.errors,
+          details: err.issues,
         },
       },
     };

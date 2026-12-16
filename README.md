@@ -14,7 +14,7 @@ This project is organized as a monorepo with the following packages:
 
 ### Prerequisites
 
-- Node.js 18+ and npm installed
+- Node.js 22.19+ and npm installed
 - Cloudflare account (for Worker deployment)
 
 ### Initial Setup

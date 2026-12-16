@@ -8,7 +8,7 @@
 import { CommonRequest, CommonResponse } from 'shared/src/adapters/request-response';
 import { ErrorCode } from 'shared/src/schema/api';
 import { logger } from 'shared/src/utils/logger';
-import { ZodSchema, ZodError, z } from 'zod';
+import * as z from 'zod';
 
 /**
  * Email request schema for validation
@@ -22,18 +22,18 @@ export const EmailRequestSchema = z.object({
 /**
  * Worker-specific middleware to validate request body against a Zod schema
  */
-export function createValidator<T>(schema: ZodSchema<T>) {
+export function createValidator<T>(schema: z.ZodType<T>) {
   return (req: CommonRequest, res: CommonResponse, next: () => void): void => {
     try {
       // Validate incoming data against schema
       schema.parse(req.body);
       next();
     } catch (error) {
-      if (error instanceof ZodError) {
+      if (error instanceof z.ZodError) {
         logger.warn('Validation failed', { 
           path: req.path, 
           body: req.body, 
-          errors: error.errors 
+          errors: error.issues 
         });
         
         res.status(400).json({
@@ -41,7 +41,7 @@ export function createValidator<T>(schema: ZodSchema<T>) {
           message: 'Validation failed',
           error: {
             code: ErrorCode.VALIDATION_ERROR,
-            details: error.errors.map(err => ({
+            details: error.issues.map(err => ({
               path: err.path.join('.'),
               message: err.message
             }))

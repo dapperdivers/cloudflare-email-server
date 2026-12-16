@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 // Browser information schema
 export const BrowserInfoSchema = z

@@ -1,5 +1,5 @@
 import { google } from 'googleapis';
-import nodemailer from 'nodemailer';
+import nodemailer, { Transporter } from 'nodemailer';
 
 import { env } from '@shared-config/env';
 
@@ -35,7 +35,7 @@ export const getAccessToken = async (): Promise<string> => {
     return token;
   } catch (error) {
     console.error('Error getting access token:', error);
-    throw new Error('OAuth2 authentication failed');
+    throw new Error('OAuth2 authentication failed', { cause: error });
   }
 };
 
@@ -43,7 +43,7 @@ export const getAccessToken = async (): Promise<string> => {
  * Configure nodemailer transport with OAuth2
  * @returns {nodemailer.Transporter} Configured nodemailer transporter
  */
-export const createOAuth2Transport = async (): Promise<nodemailer.Transporter> => {
+export const createOAuth2Transport = async (): Promise<Transporter> => {
   try {
     // Get access token
     const accessToken = await getAccessToken();
@@ -64,6 +64,6 @@ export const createOAuth2Transport = async (): Promise<nodemailer.Transporter> =
     return transport;
   } catch (error) {
     console.error('Error creating OAuth2 transport:', error);
-    throw new Error('Failed to create email transport with OAuth2');
+    throw new Error('Failed to create email transport with OAuth2', { cause: error });
   }
 };

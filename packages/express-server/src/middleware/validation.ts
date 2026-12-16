@@ -2,12 +2,12 @@ import { Request, Response, NextFunction } from 'express';
 import { CommonRequest, CommonResponse } from 'shared/src/adapters/request-response';
 import { ErrorCode } from 'shared/src/schema/api';
 import { logger } from 'shared/src/utils/logger';
-import { ZodSchema, ZodError } from 'zod';
+import { ZodType, ZodError } from 'zod';
 
 /**
  * Express-specific middleware to validate request body against a Zod schema
  */
-export function validateBody<T>(schema: ZodSchema<T>) {
+export function validateBody<T>(schema: ZodType<T>) {
   return (req: Request, res: Response, next: NextFunction): void => {
     try {
       // Validate incoming data against schema
@@ -18,7 +18,7 @@ export function validateBody<T>(schema: ZodSchema<T>) {
         logger.warn('Validation failed', {
           path: req.path,
           body: req.body,
-          errors: error.errors,
+          errors: error.issues,
         });
 
         res.status(400).json({
@@ -26,7 +26,7 @@ export function validateBody<T>(schema: ZodSchema<T>) {
           message: 'Validation failed',
           error: {
             code: ErrorCode.VALIDATION_ERROR,
-            details: error.errors.map((err) => ({
+            details: error.issues.map((err) => ({
               path: err.path.join('.'),
               message: err.message,
             })),
